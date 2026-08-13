@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The ILH Growth Engine - A Build Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fbfaf6;
+  --card:#f2efe6;
+  --ink:#17160f;
+  --muted:#8b8676;
+  --coral:#dc6b41;
+  --coral-soft:#f6e2d6;
+  --line:#e4e0d3;
+  --dark:#141310;
+  --font-display:'Space Grotesk',sans-serif;
+  --font-body:'Inter',sans-serif;
+  --font-mono:'IBM Plex Mono',monospace;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:var(--font-body); line-height:1.65; font-size:16px;
+}
+.wrap{max-width:720px; margin:0 auto; padding:0 28px;}
+.eyebrow{
+  font-family:var(--font-mono); font-size:11.5px; letter-spacing:.16em;
+  text-transform:uppercase; color:var(--muted); margin-bottom:10px;
+}
+.eyebrow.accent{color:var(--coral);}
+h1,h2,h3{font-family:var(--font-display); font-weight:700; margin:0; letter-spacing:-0.01em;}
+.cover{padding:90px 0 60px;}
+.cover .top-meta{display:flex; justify-content:space-between; align-items:baseline; margin-bottom:90px;}
+.cover .top-meta span{font-family:var(--font-mono); font-size:11.5px; color:var(--muted); letter-spacing:.08em; text-transform:uppercase;}
+.cover h1{font-size:clamp(32px,5.4vw,52px); line-height:1.08; margin:18px 0 26px; max-width:600px;}
+.cover p.lede{font-size:17px; color:#403c33; max-width:560px; margin-bottom:56px;}
+.howto{background:var(--card); border-radius:14px; padding:26px 26px 22px; margin-bottom:26px;}
+.howto .eyebrow{margin-bottom:12px;}
+.howto p{font-size:14.5px; color:#403c33; margin:0 0 18px;}
+.howto p b{color:var(--ink);}
+.pillrow{display:flex; flex-wrap:wrap; gap:10px;}
+.pill{display:inline-flex; align-items:center; gap:7px; background:#fff; border:1px solid var(--line); border-radius:22px; padding:8px 16px; font-size:13.5px; font-weight:500; color:var(--ink);}
+.pill.rec{border-color:var(--coral); box-shadow:0 0 0 1px var(--coral) inset;}
+.pill .dot{width:6px; height:6px; border-radius:50%; background:var(--coral);}
+.strap{font-family:var(--font-mono); font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin-top:8px;}
+hr.rule{border:none; border-top:1px solid var(--line); margin:0;}
+.op{padding:70px 0 10px;}
+.op-badge{display:inline-block; font-family:var(--font-mono); font-size:11.5px; letter-spacing:.1em; background:var(--coral-soft); color:var(--coral); padding:6px 14px; border-radius:20px; margin-bottom:16px;}
+.op h2{font-size:clamp(24px,3.6vw,32px); margin-bottom:26px; line-height:1.18;}
+.op .eyebrow{margin-top:8px;}
+.op .objective{font-size:16.5px; font-weight:600; margin:6px 0 18px; max-width:580px;}
+.op .p{font-size:15.5px; color:#403c33; max-width:610px; margin-bottom:26px;}
+.section-label{font-family:var(--font-mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--muted); margin:0 0 12px;}
+.howbox{background:var(--card); border-radius:12px; padding:18px 20px; font-size:14px; color:#403c33; margin-bottom:22px;}
+.howbox b{color:var(--ink);}
+ol.exec{list-style:none; margin:0 0 26px; padding:0;}
+ol.exec li{display:flex; gap:16px; padding:13px 0; border-top:1px solid var(--line); font-size:14.5px; color:#2c2a22;}
+ol.exec li:last-child{border-bottom:1px solid var(--line);}
+ol.exec li .n{font-family:var(--font-mono); font-size:12px; color:var(--coral); flex:0 0 22px; padding-top:1px;}
+ol.exec li b{color:var(--ink);}
+.inout{background:var(--card); border-radius:12px; padding:18px 22px; margin-bottom:20px; display:flex; align-items:center; gap:22px; flex-wrap:wrap;}
+.inout .col{flex:1; min-width:180px;}
+.inout .l{font-family:var(--font-mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--muted); margin-bottom:4px;}
+.inout .v{font-size:14px; color:var(--ink);}
+.inout .arrow{color:var(--muted); font-size:18px;}
+.flag{background:var(--dark); color:#f2efe6; border-radius:10px; padding:15px 20px; font-size:14px; font-weight:500; display:flex; align-items:center; gap:10px; margin-bottom:10px;}
+.flag .marker{color:var(--coral);}
+.future-wrap{padding:70px 0 20px;}
+.future-card{border:1px solid var(--line); border-radius:14px; padding:26px 26px 24px; margin-bottom:20px;}
+.future-card .eyebrow{margin-bottom:8px;}
+.future-card h3{font-size:20px; margin-bottom:10px;}
+.future-card p{font-size:14.5px; color:#403c33; margin:0;}
+.toolkit{padding:70px 0 90px;}
+.tk-row{display:flex; align-items:flex-start; gap:16px; padding:18px 0; border-top:1px solid var(--line);}
+.tk-row:last-child{border-bottom:1px solid var(--line);}
+.tk-num{font-family:var(--font-mono); font-size:12px; color:var(--muted); flex:0 0 22px; padding-top:2px;}
+.tk-body{flex:1;}
+.tk-name{font-size:15px; font-weight:600; display:flex; align-items:center; gap:10px; flex-wrap:wrap;}
+.tk-tag{font-family:var(--font-mono); font-size:9.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--coral); background:var(--coral-soft); padding:3px 8px; border-radius:10px;}
+.tk-desc{font-size:13.5px; color:var(--muted); margin-top:4px;}
+.tk-status{font-family:var(--font-mono); font-size:11px; color:var(--muted); flex:0 0 auto; text-align:right; padding-top:3px;}
+.tk-status.new{color:var(--coral);}
+</style>
+</head>
+<body>
+
+<section class="wrap cover">
+  <div class="top-meta">
+    <span>A build plan &middot; Ekemini Daniel</span>
+    <span>For Shannon &amp; Scott &middot; ILH</span>
+  </div>
+  <div class="eyebrow accent">The growth and lead engine</div>
+  <h1>One system that remembers every lead, follows up before they go cold, and gives you your mornings back.</h1>
+  <p class="lede">
+    You and Scott already mapped out where Island Living Homes is headed. The Operating System document you put
+    together lays out the whole picture. From our call, I know the real starting line is narrower than that:
+    you're the bottleneck, marketing is the hole, and your inbox isn't working for you. This is my plan for
+    closing that hole first, five builds, in order, before we touch anything bigger.
+  </p>
+
+  <div class="strap">Phase 1 &middot; 5 builds &middot; your marketing and inbox foundation</div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= BUILD 1 ================= -->
+<section class="wrap op">
+  <span class="op-badge">BUILD 1 / 5</span>
+  <h2>Give every lead one home</h2>
+
+  <div class="eyebrow">The problem, as I see it</div>
+  <p class="objective">Right now, a lead can exist in three places at once and you'd never know it.</p>
+  <p class="p">
+    Everything runs off a spreadsheet you update by hand. If someone fills out your website form, then calls in
+    a week later, then messages your Instagram, that's three separate people to you, even though it's one
+    person. Nobody's job is to notice that and connect the dots, because there's no single place any of this
+    lives in the first place.
+  </p>
+
+  <div class="eyebrow">What I'm building</div>
+  <p class="p">
+    One contact list that holds every person who reaches out to Island Living Homes, permanently, with
+    everything worth knowing about them: where they came from, what they're interested in, and a running log
+    of everything that's happened with them so far. This lives inside GoHighLevel, and it becomes your one
+    contact list for the whole business. Every build after this reads from that list and writes back to it.
+    Nothing gets a separate list ever again.
+  </p>
+
+  <div class="section-label">The tool, and why</div>
+  <div class="howbox">
+    I'm using <b>GoHighLevel</b> for this. I looked hard at Follow Up Boss too, since you'd heard of it. It's
+    actually a nicer, more polished contact list on its own, but it only does contacts.
+    It can't build the forms on your website, it can't watch your Instagram, and it can't run the follow-up
+    sequences in Build 3. GoHighLevel does all of that in one place, which is exactly what you told me you
+    wanted: one input, going everywhere it needs to.
+  </div>
+
+  <div class="section-label">How I'll build it</div>
+  <ol class="exec">
+    <li><span class="n">01</span><span><b>Map the fields.</b> Decide exactly what gets recorded for every contact: name, contact details, where they came from, what they want (buyer or seller, and which of the four journeys in Build 3), and a running log of every interaction.</span></li>
+    <li><span class="n">02</span><span><b>Import your spreadsheet.</b> Every current contact gets moved in and tagged with what we already know about them, so their history doesn't start from zero.</span></li>
+    <li><span class="n">03</span><span><b>Set the matching rule.</b> Before any new entry is created, the system checks whether that person already exists (matching on email or phone), so nobody ends up listed twice.</span></li>
+    <li><span class="n">04</span><span><b>Set permissions.</b> Decide who can edit, merge, or delete a contact record, you, Melissa, or both.</span></li>
+    <li><span class="n">05</span><span><b>Test with a small batch.</b> I'll run 10 to 15 real contacts through it first and check that everything landed correctly before moving everyone else over.</span></li>
+  </ol>
+
+  <div class="inout">
+    <div class="col"><div class="l">what goes in</div><div class="v">Your spreadsheet, as it exists today</div></div>
+    <div class="arrow">&rarr;</div>
+    <div class="col"><div class="l">what comes out</div><div class="v">One contact list, for every lead, that never loses history</div></div>
+  </div>
+
+  <div class="flag"><span class="marker">&#9656;</span> This is the foundation. Every other build depends on this one existing first.</div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= BUILD 2 ================= -->
+<section class="wrap op">
+  <span class="op-badge">BUILD 2 / 5</span>
+  <h2>Catch every lead, from wherever it comes in</h2>
+
+  <div class="eyebrow">The problem, as I see it</div>
+  <p class="objective">Leads already come in from your website and Instagram, but what happens after that is inconsistent.</p>
+  <p class="p">
+    Real interest is coming through those channels today. The gap isn't that people aren't reaching out. It's
+    that once they do, whether they get a fast, useful response depends on who happens to see it first, and
+    when. That's the "one response becomes the last response" problem you named on our call.
+  </p>
+
+  <div class="eyebrow">What I'm building</div>
+  <p class="p">
+    Every door a lead can walk through, your website form, Instagram DMs, Facebook, gets wired directly into
+    the contact list from Build 1. The moment someone reaches out anywhere, they exist in your system
+    immediately, tagged with where they came from and what they asked about.
+  </p>
+
+  <div class="section-label">Connecting it</div>
+  <div class="howbox">
+    This is mostly a swap. Your current website forms get replaced with GoHighLevel's version, same spot on the
+    page, same look if you want, but now writing straight into your contact list instead of just emailing you.
+    Instagram and Facebook connect through a one-time login, no code involved on your end.
+  </div>
+
+  <div class="section-label">How I'll build it</div>
+  <ol class="exec">
+    <li><span class="n">01</span><span><b>Audit what exists.</b> I'll list every form and touchpoint your website currently uses to capture a lead.</span></li>
+    <li><span class="n">02</span><span><b>Rebuild each form in GoHighLevel</b>, matching your site's current design, writing directly into the contact list.</span></li>
+    <li><span class="n">03</span><span><b>Connect Instagram and Facebook</b> so DMs and ad-form leads land in the same place as everything else.</span></li>
+    <li><span class="n">04</span><span><b>Connect iHomefinder</b> and any other MLS inquiry source, so property inquiries land in the same list too.</span></li>
+    <li><span class="n">05</span><span><b>Build a catch-all.</b> A small piece of connective automation, the same one that runs your daily inbox summary in Build 5, picks up anything the above doesn't cover natively.</span></li>
+    <li><span class="n">06</span><span><b>Confirm the no-duplicate rule</b> is working across every channel the same way it works for the spreadsheet migration.</span></li>
+  </ol>
+
+  <div class="inout">
+    <div class="col"><div class="l">what goes in</div><div class="v">A form fill, a DM, a Facebook inquiry</div></div>
+    <div class="arrow">&rarr;</div>
+    <div class="col"><div class="l">what comes out</div><div class="v">A tagged, timestamped entry in your contact list, right away</div></div>
+  </div>
+
+  <div class="flag"><span class="marker">&#9656;</span> After this, "where did that lead go?" stops being a question you ever have to ask.</div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= BUILD 3 ================= -->
+<section class="wrap op">
+  <span class="op-badge">BUILD 3 / 5</span>
+  <h2>Keep leads warm without you doing it by hand</h2>
+
+  <div class="eyebrow">The problem, as I see it</div>
+  <p class="objective">Interest that isn't ready to become a client today has nowhere to go but cold.</p>
+  <p class="p">
+    Nothing right now stays in touch with someone who isn't ready yet. If they don't buy or list this week,
+    they mostly fall off your radar, not because you don't care, but because there's no system holding the
+    thread until they're ready.
+  </p>
+
+  <div class="eyebrow">What I'm building</div>
+  <p class="p">
+    Your vision document lays out four client journeys, each one split for whether someone's buying or selling:
+    <b>SHIP</b>, <b>Military / VA</b>, <b>Luxury / Lanikai</b>, and <b>Island-Wide</b>. All four get a follow-up
+    track. I know we talked mainly about the first two on our call, but the document is right to keep
+    Island-Wide as its own track: strong clients who don't fit one of the three niches still deserve a good,
+    consistent experience instead of being forced into a label that doesn't fit them. Whoever comes in gets
+    dropped into the matching track automatically, based on what they showed interest in. If they go quiet, it
+    keeps gently showing up. If they start engaging, opening things, clicking things, the system flags it to
+    you directly instead of letting that interest go unnoticed.
+  </p>
+
+  <div class="section-label">How I'll build it</div>
+  <ol class="exec">
+    <li><span class="n">01</span><span><b>Write the message sequence for each journey.</b> Eight variants once buyer and seller sides are split, though several share a base structure with small adjustments in tone and content.</span></li>
+    <li><span class="n">02</span><span><b>Set the trigger.</b> The tag assigned in Build 1 or 2 decides which sequence a lead enters, automatically, the moment they're captured.</span></li>
+    <li><span class="n">03</span><span><b>Set the timing per journey.</b> A SHIP seller usually needs to move faster than a Luxury buyer who's browsing quietly, so the pacing won't be identical across all eight.</span></li>
+    <li><span class="n">04</span><span><b>Build the engagement trigger.</b> The specific action, like opening two emails in a week or viewing the same listing twice, that flags someone as ready for a real conversation.</span></li>
+    <li><span class="n">05</span><span><b>Set where the alert goes.</b> Straight to you, by text or however you'd rather see it.</span></li>
+    <li><span class="n">06</span><span><b>Review after the first month.</b> See which sequences are actually converting and tighten the ones that aren't.</span></li>
+  </ol>
+
+  <div class="inout">
+    <div class="col"><div class="l">what goes in</div><div class="v">A tagged lead, sitting quiet</div></div>
+    <div class="arrow">&rarr;</div>
+    <div class="col"><div class="l">what comes out</div><div class="v">Consistent, relevant contact until they're ready, or until it's time to call them</div></div>
+  </div>
+
+  <div class="flag"><span class="marker">&#9656;</span> This is the piece that turns leads that currently go cold into transactions.</div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= BUILD 4 ================= -->
+<section class="wrap op">
+  <span class="op-badge">BUILD 4 / 5</span>
+  <h2>Build a marketing system, not just more posts</h2>
+
+  <div class="eyebrow">The problem, as I see it</div>
+  <p class="objective">The gap isn't only volume. It's that your channels don't work as one system, and nobody's building for the long game.</p>
+  <p class="p">
+    You're producing 8 to 10 posts a month by hand, off a large amount of unused material: 25 years of
+    listings, photos, video, and client stories. That's the part we talked about on the call. But your vision
+    document names three more gaps I don't want to leave out just because they didn't come up in conversation:
+    your channels operate independently instead of reinforcing one story, nobody's building toward being found
+    on Google or inside tools like ChatGPT and Claude when someone asks about Kailua real estate, and there's
+    no ongoing look at what other Oahu brokerages are actually doing. Fixing only the volume problem gets you
+    more content. Fixing all four gets you a system that compounds.
+  </p>
+
+  <div class="eyebrow">What I'm building</div>
+  <p class="p">
+    Four pieces, working together. First, a content engine: one listing, photo set, or client story turns into
+    a caption, a Reel script, a carousel, a blog post, and an email, with Claude drafting and Canva finishing
+    the visuals. Second, a retargeting layer: people who visit your site or view a listing without inquiring
+    keep seeing relevant ILH content afterward instead of disappearing, and anyone who becomes identifiable
+    gets pulled into your contact list rather than staying anonymous. Third, a basic search and authority
+    foundation: your website's neighborhood pages and case studies get structured so Google, and AI tools that
+    people are starting to ask real estate questions to, have specific material to point to. Fourth, a
+    quarterly look at what a handful of other Oahu brokerages are doing across search, social, and reviews, so
+    your content stays deliberately different instead of drifting into generic real estate marketing.
+  </p>
+
+  <div class="section-label">Tools, and why these</div>
+  <div class="howbox">
+    The repurposing work runs on <b>Claude</b> and <b>Canva</b>, already part of this plan. For scheduling, I'm
+    using <b>GoHighLevel's built-in social planner</b> rather than adding a new tool to Alicia's list, since
+    GoHighLevel is already the system of record. Retargeting runs off the standard Meta and Google ad pixels,
+    both free to install, feeding back into your contact list through the same connective automation from Build
+    2. For search visibility, <b>Google Search Console</b> and your <b>Google Business Profile</b> are both
+    free and already available to you. Nothing here adds a new subscription.
+  </div>
+
+  <div class="section-label">How I'll build it</div>
+  <ol class="exec">
+    <li><span class="n">01</span><span><b>Build the repurposing pipeline first.</b> Connect Claude to Canva and map exactly what one listing turns into across every format you use.</span></li>
+    <li><span class="n">02</span><span><b>Set Alicia's review step</b> and connect publishing to GoHighLevel's scheduler, so approval is her only new habit to learn.</span></li>
+    <li><span class="n">03</span><span><b>Install the retargeting pixels</b> on the website, so a visitor who doesn't convert on the first visit isn't gone for good.</span></li>
+    <li><span class="n">04</span><span><b>Set up Search Console and clean up your Google Business Profile</b>, the two most direct levers for being found locally.</span></li>
+    <li><span class="n">05</span><span><b>Write a first batch of neighborhood and case-study pages</b>, built to actually answer the questions people, and AI search tools, are asking about Kailua, VA assumptions, and SHIP.</span></li>
+    <li><span class="n">06</span><span><b>Run a first competitive scan</b> of three or four other Oahu brokerages and put together a short list of what to do differently.</span></li>
+  </ol>
+
+  <div class="inout">
+    <div class="col"><div class="l">what goes in</div><div class="v">One listing or story, plus your existing site and ad accounts</div></div>
+    <div class="arrow">&rarr;</div>
+    <div class="col"><div class="l">what comes out</div><div class="v">Content across every channel, visitors who don't just vanish, and a website building toward being found</div></div>
+  </div>
+
+  <div class="flag"><span class="marker">&#9656;</span> Alicia becomes the editor of a bigger system, not just the producer of more posts.</div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= BUILD 5 ================= -->
+<section class="wrap op">
+  <span class="op-badge">BUILD 5 / 5</span>
+  <h2>Get your inbox and calendar off your plate, reliably this time</h2>
+
+  <div class="eyebrow">The problem, as I see it</div>
+  <p class="objective">What you've tried already doesn't hold up, because it depends on you noticing when it breaks.</p>
+  <p class="p">
+    You've had Claude checking your email, and it's basic: it loses its own instructions sometimes, and you
+    still have to watch it closely. You don't want it fully hands-off, you want oversight, but it needs to
+    actually show up every single morning, whether or not you happen to have a window open on your computer.
+  </p>
+
+  <div class="eyebrow">What I'm building, and the tools behind it</div>
+  <p class="p">
+    Three tools, each doing one job, working together on a fixed schedule. Think of it less like an app you
+    open and more like a very disciplined assistant who checks your mail at the same time every morning, sorts
+    it, drafts responses for you to approve, and never sends anything without you.
+  </p>
+  <p class="p">
+    <b>n8n</b> is the part that keeps time. It's a small, always-on service, not something running on your
+    computer, so it works whether your laptop is open, closed, or asleep. Every morning at whatever time you
+    choose, it wakes up on its own and starts the process. <b>Gmail and Google Calendar</b> are connected
+    through a one-time permission, the same kind of approval you'd give any app that asks to link to your
+    Google account. That lets n8n actually see what's in your inbox and on your calendar that day.
+    <b>Claude</b> is the part that does the thinking. Once n8n hands it your new mail and today's events, it
+    sorts what matters, drafts replies where one makes sense, and flags anything that needs your judgment,
+    following one fixed set of instructions I write once so it doesn't drift the way the current setup does.
+  </p>
+  <p class="p">
+    Once Claude finishes, n8n writes the results back: labels applied in Gmail, draft replies created but never
+    sent, and calendar conflicts flagged rather than moved on your behalf. Everything gets bundled into one
+    digest and delivered to you by email or Slack, whichever you'd rather check first thing.
+  </p>
+
+  <div class="section-label">How I'll build it</div>
+  <ol class="exec">
+    <li><span class="n">01</span><span><b>Connect Gmail and Calendar.</b> A one-time login you approve, nothing different from connecting any app to your Google account.</span></li>
+    <li><span class="n">02</span><span><b>Set up the n8n account.</b> This is a hosted online service, not software installed on your computer, so it keeps running while you sleep or travel.</span></li>
+    <li><span class="n">03</span><span><b>Write Claude's instructions.</b> Which senders matter, what your tone sounds like, what counts as a decision that needs you, and the one hard rule: it drafts, it never sends.</span></li>
+    <li><span class="n">04</span><span><b>Set the schedule.</b> You tell me the time, and it runs automatically at that time, every day, without anyone touching it.</span></li>
+    <li><span class="n">05</span><span><b>Connect delivery</b>, so the finished digest lands wherever you check first, email or Slack.</span></li>
+    <li><span class="n">06</span><span><b>Run it against your real inbox for several days</b> before it becomes your everyday routine, so we catch mistakes while I'm still watching closely, not you.</span></li>
+  </ol>
+
+  <div class="inout">
+    <div class="col"><div class="l">what goes in</div><div class="v">Your inbox and calendar, automatically, every morning</div></div>
+    <div class="arrow">&rarr;</div>
+    <div class="col"><div class="l">what comes out</div><div class="v">One digest, sorted and drafted, with you making every final call</div></div>
+  </div>
+
+  <div class="flag"><span class="marker">&#9656;</span> This runs on its own clock. No app has to be open and no session has to be alive. It just shows up.</div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= FUTURE WINGS ================= -->
+<section class="wrap future-wrap">
+  <div class="eyebrow accent">What comes after this</div>
+  <h2 style="font-size:clamp(22px,3.2vw,30px); margin-bottom:24px;">The rest of your vision, once this foundation is proven</h2>
+  <p class="p" style="max-width:610px; margin-bottom:30px;">
+    Everything above is Phase 1. The bigger platform you and Scott mapped out, the reports, the client portal,
+    the automated relationship-keeping, is still the goal. I'm not starting there, because none of it works
+    well without the foundation above already in place. Here's what's next once Phase 1 is running.
+  </p>
+
+  <div class="future-card">
+    <div class="eyebrow">Turning what you already know into tools</div>
+    <h3>The intelligence engine</h3>
+    <p>
+      VA assumable analysis, the smart home matcher, the SHIP cost estimator, rent-vs-buy comparisons: turning
+      the analysis you and Scott already do by hand into something the system prepares for you, with you
+      reviewing before anything reaches a client. You've already started this with Scott's version. This makes
+      it consistent, and gives you the other fourteen report types you mentioned wanting.
+    </p>
+  </div>
+
+  <div class="future-card">
+    <div class="eyebrow">Closing a deal starts the next relationship</div>
+    <h3>Operations, client-for-life, and your portal</h3>
+    <p>
+      A bridge so Monday.com talks to your contact list instead of standing alone. Automatic reminders for
+      birthdays, home anniversaries, and re-engagement moments, surfaced to you as "call this person," never
+      sent as a generic touch. Eventually, a portal where your clients log in and see exactly what matters to
+      them.
+    </p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<!-- ================= TOOLKIT ================= -->
+<section class="wrap toolkit">
+  <div class="eyebrow accent">Your toolkit</div>
+  <h2 style="font-size:clamp(22px,3.2vw,30px); margin-bottom:10px;">Everything this plan uses, for now</h2>
+  <p class="p" style="margin-bottom:10px;">Every tool across all five builds, in one place, so you can see exactly what you're signing up for. As I get
+  into the actual building, I may find a tool that does a job better than what's listed here. If that happens,
+  I'll swap it in and let you know.</p>
+
+  <div class="tk-row">
+    <span class="tk-num">01</span>
+    <div class="tk-body">
+      <div class="tk-name">GoHighLevel <span class="tk-tag">CRM, capture, nurture, scheduling</span></div>
+      <div class="tk-desc">Your one contact list, your website forms, your follow-up journeys, and your social post scheduler, all in one place.</div>
+    </div>
+    <div class="tk-status new">New signup</div>
+  </div>
+  <div class="tk-row">
+    <span class="tk-num">02</span>
+    <div class="tk-body">
+      <div class="tk-name">n8n <span class="tk-tag">the wiring</span></div>
+      <div class="tk-desc">Runs quietly in the background, connecting things and running your daily inbox digest on schedule.</div>
+    </div>
+    <div class="tk-status new">New signup</div>
+  </div>
+  <div class="tk-row">
+    <span class="tk-num">03</span>
+    <div class="tk-body">
+      <div class="tk-name">Claude <span class="tk-tag">the thinking</span></div>
+      <div class="tk-desc">Drafts your content, sorts your inbox, and writes your nurture messages. You already have this.</div>
+    </div>
+    <div class="tk-status">You already have this</div>
+  </div>
+  <div class="tk-row">
+    <span class="tk-num">04</span>
+    <div class="tk-body">
+      <div class="tk-name">Canva <span class="tk-tag">the visuals</span></div>
+      <div class="tk-desc">Turns drafted content into finished, on-brand graphics automatically.</div>
+    </div>
+    <div class="tk-status">Existing account, one-time connection</div>
+  </div>
+  <div class="tk-row">
+    <span class="tk-num">05</span>
+    <div class="tk-body">
+      <div class="tk-name">Gmail and Google Calendar <span class="tk-tag">your inbox</span></div>
+      <div class="tk-desc">Nothing new to sign up for, just a one-time permission for the digest to read and organize.</div>
+    </div>
+    <div class="tk-status">Existing account, one-time connection</div>
+  </div>
+  <div class="tk-row">
+    <span class="tk-num">06</span>
+    <div class="tk-body">
+      <div class="tk-name">Google Search Console and Business Profile <span class="tk-tag">findability</span></div>
+      <div class="tk-desc">Free tools that help Google, and AI search, actually find and trust your site.</div>
+    </div>
+    <div class="tk-status">Free, existing account</div>
+  </div>
+  <div class="tk-row">
+    <span class="tk-num">07</span>
+    <div class="tk-body">
+      <div class="tk-name">Monday.com and iHomefinder <span class="tk-tag">staying as-is</span></div>
+      <div class="tk-desc">Not replaced. Bridged into the system in Phase 2, once the foundation is proven.</div>
+    </div>
+    <div class="tk-status">Existing, unchanged</div>
+  </div>
+</section>
+
+</body>
+</html>
